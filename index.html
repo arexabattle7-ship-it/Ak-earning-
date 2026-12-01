@@ -1,73 +1,124 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AK ERNING</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AK ERNING</title>
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:#0a0b1e;color:#fff;font-family:system-ui,sans-serif;height:100vh;overflow:hidden}
-#app{display:flex;flex-direction:column;height:100%}
-main{flex:1;overflow-y:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
-.screen{display:none}.screen.on{display:block;animation:f .25s}@keyframes f{from{opacity:0;transform:translateY(8px)}}
-.card{background:linear-gradient(145deg,#1a1445,#0d1b4d);border:1px solid #7b3fe4;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 0 14px #7b3fe455}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(90deg,#7b3fe4,#2d8cff);margin-top:8px}
-.btn:disabled{opacity:.4}.gold{color:#ffc933;font-weight:800}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.gift{text-align:center;padding:12px 4px;border-radius:12px;background:#10206a;border:2px solid #2d8cff}
-.gift.done{border-color:#2ecc71;opacity:.6}.gift.next{border-color:#ff9f1a;box-shadow:0 0 12px #ff9f1a}
-nav{display:flex;background:#06071a;border-top:1px solid #7b3fe4;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:12px 0;background:none;border:0;color:#8a8fc0;font-size:12px}nav button.on{color:#ffc933}
-#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#4b1fa8,#0a0b1e 70%);display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center;z-index:9}
-h1{font-size:30px}#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:20px;display:none;z-index:99}
-</style></head><body>
-<div id="login"><div style="font-size:56px">👑</div><h1 id="lh">AK ERNING</h1><h2 style="margin-top:20px">Welcome Back</h2><p id="ls" style="color:#b9b4ff;margin-bottom:20px">Login to Continue</p>
-<input id="em" type="email" placeholder="Email" style="padding:13px;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;margin:4px 0"><input id="pw" type="password" placeholder="Password (min 6)" style="padding:13px;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;margin:4px 0">
-<button class="btn" id="ebtn">Login</button><button class="btn" id="rbtn" style="background:#1d2a6b">Naya Account Banao</button>
-<button class="btn" id="gbtn" style="background:#fff;color:#222;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 48 48" style="vertical-align:middle;margin-right:10px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Continue with Google</button></div>
+body{background:#08091b;color:#fff;font-family:system-ui,sans-serif;height:100vh;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}main{flex:1;overflow-y:auto;padding:15px;padding-top:calc(15px + env(safe-area-inset-top))}
+.screen{display:none}.screen.on{display:block;animation:f .22s}@keyframes f{from{opacity:0;transform:translateY(7px)}}
+.card{background:linear-gradient(145deg,#1b1448,#0d1b4b);border:1px solid #7540df;border-radius:15px;padding:13px;margin-bottom:11px;box-shadow:0 0 13px #713be344}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:750;font-size:15px;color:#fff;background:linear-gradient(90deg,#8129ec,#286cff);margin-top:8px}
+.btn:disabled{opacity:.4}.gold{color:#ffd044;font-weight:800}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #7043d9;background:#101332;color:white;margin:5px 0;font:inherit}
+textarea{min-height:72px;resize:vertical}small,.muted{color:#bcb9df;font-size:12px}
+nav{display:flex;flex-wrap:wrap;background:#050617;border-top:1px solid #7540df;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:58px;padding:10px 2px;background:none;border:0;color:#9295bb;font-size:11px}nav button.on{color:#ffd044}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#4b1fa8,#090a1c 70%);display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center;z-index:9;background-position:center;background-size:cover}
+h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000e;padding:10px 18px;border-radius:20px;display:none;z-index:99;max-width:90%;text-align:center}
+.slider{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#2d176d,#132c73);border:1px solid #8a4cff;border-radius:12px;padding:12px;margin-bottom:12px}
+.slider span{display:inline-block;min-width:100%;animation:slide 13s linear infinite;font-weight:700;color:#ffe16a}
+@keyframes slide{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.product{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center}
+.product img{width:92px;height:92px;object-fit:cover;border-radius:10px;background:#171936}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#33206e;color:#ffdb62;font-size:11px}
+.item{background:#111638;border:1px solid #393b82;padding:10px;border-radius:11px;margin:7px 0}
+</style>
+</head>
+<body>
+<div id="login">
+ <div style="font-size:56px">👑</div><h1 id="lh">AK ERNING</h1>
+ <h2 style="margin-top:18px">Welcome Back</h2><p id="ls" class="muted" style="margin-bottom:16px">Login to Continue</p>
+ <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min 6)">
+ <button class="btn" id="ebtn">Login</button><button class="btn" id="rbtn" style="background:#202d70">Naya Account Banao</button>
+ <button class="btn" id="gbtn" style="background:#fff;color:#222">Continue with Google</button>
+</div>
 <div id="app"><main>
-<section class="screen on" id="s-home"><div class="card"><b id="uname">Player</b><div style="font-size:12px;color:#b9b4ff" id="pid"></div>
-<div style="margin-top:8px">🪙 <span class="gold" id="coins">0</span> coins</div></div>
-<div class="card" onclick="go('gift')">🎁 <b>Daily Free Gift</b><div style="font-size:12px">Roz claim karo</div></div>
-<div class="card" onclick="go('wallet')">💰 <b>Wallet</b></div>
-<div class="card" id="support"><b>Support</b><div id="sl" style="margin-top:6px"></div></div></section>
-<section class="screen" id="s-gift"><h2>🎁 Free Gift</h2><p id="gmsg" style="margin:6px 0"></p><div class="grid" id="gg"></div><button class="btn" id="claim">Claim</button></section>
-<section class="screen" id="s-earn"><div class="card"><b>Watch Ads &amp; Earn</b><p style="font-size:13px">Ad network (AdMob) + server verification connect hone par chalu hoga.</p><button class="btn" disabled>Configuration required</button></div></section>
-<section class="screen" id="s-wallet"><div class="card">Available: <span class="gold" id="wc">0</span> coins<br>≈ ₹<span id="wr">0</span></div>
-<button class="btn" disabled>Withdraw – payout provider/KYC configuration required</button><h3 style="margin:14px 0 6px">History</h3><div id="tx"></div></section>
-<section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" onclick="auth.signOut()">Logout</button></section>
+ <section class="screen on" id="s-home">
+  <div class="slider" id="ticker"><span id="tickerText">Welcome to AK ERNING • Play • Earn • Win</span></div>
+  <div class="card"><b id="uname">Player</b><div class="muted" id="pid"></div><div style="margin-top:8px">🪙 <span class="gold" id="coins">0</span> coins</div></div>
+  <div class="card" onclick="go('gift')">🎁 <b>Daily Free Gift</b><div class="muted">Roz claim karo</div></div>
+  <div class="card" onclick="go('store')">🛍️ <b>Photo & Video Store</b><div class="muted">Browse products and send a buy request</div></div>
+  <div class="card" onclick="go('earn')">💎 <b>Earn Coins</b><div class="muted">Watch Ads & Daily Rewards</div></div>
+  <div class="card"><b>Support</b><div id="sl" style="margin-top:6px"></div></div>
+ </section>
+ <section class="screen" id="s-gift"><h2>🎁 Daily Free Gift</h2><p id="gmsg" class="muted" style="margin:6px 0"></p><div class="grid" id="gg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><button class="btn" id="claim">Claim Gift</button></section>
+ <section class="screen" id="s-earn"><h2>💎 Earn Coins</h2><div class="card"><b>Watch Ads & Earn</b><p class="muted" style="margin:6px 0">Admin ke add kiye hue ads yahan dikhenge.</p><div id="adsList">No ads available right now.</div></div></section>
+ <section class="screen" id="s-store"><h2>🛍️ Photo & Video Store</h2><p class="muted" style="margin-bottom:10px">Product select karke Buy Request bhejein. Admin approval ke baad purchase confirm hoga.</p>
+  <div class="row"><button class="btn" onclick="filterStore('all')">All</button><button class="btn" onclick="filterStore('photo')">Photos</button><button class="btn" onclick="filterStore('video')">Videos</button></div>
+  <div id="productsList"></div><h3 style="margin:14px 0 6px">My Purchases</h3><div id="myPurchases"></div>
+ </section>
+ <section class="screen" id="s-wallet"><div class="card">Available: <span class="gold" id="wc">0</span> coins<br>≈ ₹<span id="wr">0</span></div><button class="btn" disabled>Withdraw – payout provider/KYC configuration required</button><h3 style="margin:14px 0 6px">History</h3><div id="tx"></div></section>
+ <section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" onclick="auth.signOut()">Logout</button></section>
+ <section class="screen" id="s-admin"><h2>👑 Admin Panel</h2><p class="muted" style="margin-bottom:10px">Admin tools. Changes are synced through Firebase.</p>
+  <div class="card"><h3>Login Page Photo</h3><input id="loginPhoto" type="file" accept="image/*"><button class="btn" onclick="uploadLoginPhoto()">Upload / Change Photo</button><small>Image Firebase Storage mein upload hogi.</small></div>
+  <div class="card"><h3>Top Text Slider</h3><textarea id="announcement" placeholder="Slider mein dikhane ke liye message likhein"></textarea><button class="btn" onclick="addAnnouncement()">Add Slider Message</button><div id="adminAnnouncements"></div></div>
+  <div class="card"><h3>Watch Ads Link</h3><input id="adTitle" placeholder="Ad title"><input id="adUrl" type="url" placeholder="https://... Ad link"><button class="btn" onclick="addAd()">Add Ad Link</button><div id="adminAds"></div></div>
+  <div class="card"><h3>Add Store Product</h3><input id="prodTitle" placeholder="Product name"><input id="prodPrice" type="number" min="0" placeholder="Price (₹)"><select id="prodType"><option value="photo">Photo</option><option value="video">Video</option></select><input id="prodUrl" type="url" placeholder="Product image/video preview URL"><input id="prodFile" type="file" accept="image/*,video/*"><button class="btn" onclick="addProduct()">Add Product</button><small>URL ya file mein se ek de sakte hain. File Firebase Storage mein upload hogi.</small></div>
+  <div class="card"><h3>Buy Requests – Approve / Reject</h3><div id="adminRequests">No requests.</div></div>
+ </section>
 </main><nav id="nav"></nav></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",authDomain:"ak-earning-501ff.firebaseapp.com",projectId:"ak-earning-501ff",storageBucket:"ak-earning-501ff.firebasestorage.app",messagingSenderId:"531961244637",appId:"1:531961244637:android:ba884fd69d2222482be434"});
-const auth=firebase.auth(),db=firebase.firestore(),fn=firebase.functions();
-const $=i=>document.getElementById(i);let uid,cfg={rewards:[100,200,500,600,1000,5000],enabled:true},ud={};
-const toast=t=>{$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)};
-const tabs=[['home','🏠','Home'],['earn','💎','Earn'],['wallet','👛','Wallet'],['profile','👤','Profile']];
+const auth=firebase.auth(),db=firebase.firestore(),fn=firebase.functions(),storage=firebase.storage();
+const $=id=>document.getElementById(id);let uid=null,ud={},cfg={rewards:[100,200,500,600,1000,5000],enabled:true},isAdmin=false,storeFilter='all';
+const toast=t=>{$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2800)};
+const tabs=[['home','🏠','Home'],['earn','💎','Earn'],['store','🛍️','Store'],['wallet','👛','Wallet'],['profile','👤','Profile']];
 $('nav').innerHTML=tabs.map(t=>`<button id="n-${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');
-const stack=['home'];
-function go(s,back){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('n-'+s)?.classList.add('on');if(!back)stack.push(s)}
-window.addEventListener('popstate',()=>{});
-document.addEventListener('backbutton',()=>{stack.pop();if(stack.length)go(stack[stack.length-1],1)});
+function go(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s)?.classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('n-'+s)?.classList.add('on')}
 const lerr=e=>{const m={'auth/invalid-credential':'Email ya password galat','auth/email-already-in-use':'Email pehle se registered hai','auth/weak-password':'Password kam se kam 6 akshar','auth/operation-not-allowed':'Firebase me Email/Password ON nahi hai','auth/invalid-email':'Email galat hai','auth/unauthorized-domain':'Domain Firebase me authorized nahi'};alert(m[e.code]||e.code+' '+e.message)};
 $('ebtn').onclick=()=>auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(lerr);
 $('rbtn').onclick=()=>auth.createUserWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(lerr);
 $('gbtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast(e.message));
+let unsubs=[];
+function listen(ref,cb){const u=ref.onSnapshot(cb,e=>toast(e.message));unsubs.push(u)}
 auth.onAuthStateChanged(async u=>{
- if(!u){$('login').style.display='flex';return}
- uid=u.uid;$('login').style.display='none';
- const r=db.doc('users/'+uid);
- if(!(await r.get()).exists)await r.set({name:u.displayName||(u.email||'Player').split('@')[0],email:u.email||'',playerId:'AK'+uid.slice(0,6).toUpperCase(),created:firebase.firestore.FieldValue.serverTimestamp(),giftDay:0});
- r.onSnapshot(s=>{ud=s.data()||{};$('uname').textContent=ud.name;$('pid').textContent='ID: '+ud.playerId;$('pf').innerHTML=`<b>${ud.name}</b><br>${ud.email}<br>ID: ${ud.playerId}`;renderGift()});
- db.doc('wallets/'+uid).onSnapshot(s=>{const c=(s.data()||{}).coins||0;$('coins').textContent=$('wc').textContent=c;$('wr').textContent=(c/(cfg.rate||100)).toFixed(2)});
- db.collection('transactions').where('uid','==',uid).orderBy('ts','desc').limit(30).onSnapshot(s=>{$('tx').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="card">${x.type}: <span class="gold">+${x.coins}</span></div>`}).join('')||'Koi transaction nahi'});
+ unsubs.forEach(x=>x());unsubs=[];uid=u?.uid||null;isAdmin=false;
+ if(!u){$('login').style.display='flex';$('nav').style.display='none';return}
+ $('login').style.display='none';$('nav').style.display='flex';
+ const userRef=db.doc('users/'+uid),userSnap=await userRef.get();
+ if(!userSnap.exists)await userRef.set({name:u.displayName||(u.email||'Player').split('@')[0],email:u.email||'',playerId:'AK'+uid.slice(0,6).toUpperCase(),created:firebase.firestore.FieldValue.serverTimestamp(),giftDay:0});
+ listen(userRef,s=>{ud=s.data()||{};$('uname').textContent=ud.name||'Player';$('pid').textContent='ID: '+(ud.playerId||'');$('pf').innerHTML=`<b>${ud.name||'Player'}</b><br>${ud.email||''}<br>ID: ${ud.playerId||''}`;renderGift()});
+ const adminSnap=await db.doc('admins/'+uid).get();isAdmin=adminSnap.exists&&adminSnap.data()?.active===true;
+ $('n-admin')?.remove();if(isAdmin){$('nav').insertAdjacentHTML('beforeend',`<button id="n-admin" onclick="go('admin')">⚙️<br>Admin</button>`);}
+ listen(db.doc('wallets/'+uid),s=>{const c=(s.data()||{}).coins||0;$('coins').textContent=$('wc').textContent=c;$('wr').textContent=(c/(cfg.rate||100)).toFixed(2)});
+ listen(db.collection('transactions').where('uid','==',uid).orderBy('ts','desc').limit(30),s=>{$('tx').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="item">${x.type||'Transaction'}: <span class="gold">${x.coins>0?'+':''}${x.coins||0}</span></div>`}).join('')||'Koi transaction nahi'});
+ listen(db.collection('ads').where('active','==',true),renderAds);
+ listen(db.collection('products').where('active','==',true),renderProducts);
+ listen(db.collection('purchaseRequests').where('uid','==',uid),renderMyPurchases);
+ if(isAdmin){listen(db.collection('purchaseRequests').where('status','==','pending'),renderAdminRequests);listen(db.collection('ads'),renderAdminAds);listen(db.collection('announcements'),renderAdminAnnouncements)}
 });
-db.doc('appSettings/main').onSnapshot(s=>{if(!s.exists)return;cfg={...cfg,...s.data()};
- if(cfg.loginHeading)$('lh').textContent=cfg.loginHeading;if(cfg.loginSubtitle)$('ls').textContent=cfg.loginSubtitle;
- if(cfg.loginBg)$('login').style.background=`url(${cfg.loginBg}) center/cover`;renderGift()});
-db.collection('supportLinks').onSnapshot(s=>{$('sl').innerHTML=s.docs.map(d=>{const x=d.data();return `<a style="color:#2d8cff;display:block;margin:4px 0" href="${x.url}" target="_blank">${x.label}</a>`}).join('')||'<small>Admin ne abhi links nahi jode</small>'});
-function renderGift(){const day=ud.giftDay||0;$('gg').innerHTML=cfg.rewards.map((c,i)=>`<div class="gift ${i<day%cfg.rewards.length&&day>0&&i<day?'done':''} ${i==day%cfg.rewards.length?'next':''}">Day ${i+1}<br>🪙<br><b class="gold">${c}</b></div>`).join('');
- const last=ud.lastClaim?ud.lastClaim.toMillis():0,wait=last+864e5-Date.now();
- $('claim').disabled=!cfg.enabled||wait>0;$('gmsg').textContent=!cfg.enabled?'Daily gift abhi band hai':wait>0?'Next claim: '+Math.ceil(wait/36e5)+' ghante me':'Aaj ka gift ready!'}
-$('claim').onclick=async()=>{$('claim').disabled=true;try{const r=await fn.httpsCallable('claimDailyGift')();toast('+'+r.data.coins+' coins mile!')}catch(e){toast(e.message)}};
-setInterval(()=>ud.lastClaim&&renderGift(),60000);go('home',1);
-</script></body></html>
+db.doc('appSettings/main').onSnapshot(s=>{if(!s.exists)return;cfg={...cfg,...s.data()};if(cfg.loginHeading)$('lh').textContent=cfg.loginHeading;if(cfg.loginSubtitle)$('ls').textContent=cfg.loginSubtitle;if(cfg.loginBg)$('login').style.backgroundImage=`url("${cfg.loginBg}")`;renderGift()});
+db.collection('supportLinks').onSnapshot(s=>{$('sl').innerHTML=s.docs.map(d=>{const x=d.data();return `<a style="color:#65aaff;display:block;margin:4px 0" href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.label||'Support')}</a>`}).join('')||'<small>Support links not added yet</small>'});
+db.collection('announcements').where('active','==',true).onSnapshot(s=>{const msgs=s.docs.map(d=>d.data().text).filter(Boolean);$('tickerText').textContent=msgs.length?msgs.join('  ✦  '):'Welcome to AK ERNING • Play • Earn • Win'});
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(v){try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
+function renderGift(){const day=ud.giftDay||0;$('gg').innerHTML=(cfg.rewards||[100,200,500,600,1000,5000]).map((c,i)=>`<div class="gift" style="text-align:center;padding:12px 3px;border-radius:11px;background:#10205a;border:2px solid ${i===day%6?'#ffad21':'#343d9a'}">Day ${i+1}<br>🪙<br><b class="gold">${c}</b></div>`).join('');const last=ud.lastClaim?.toMillis?.()||0,wait=last+864e5-Date.now();$('claim').disabled=!cfg.enabled||wait>0;$('gmsg').textContent=!cfg.enabled?'Daily gift disabled':wait>0?'Next claim: '+Math.ceil(wait/36e5)+' hours':'Aaj ka gift ready!'}
+$('claim').onclick=async()=>{$('claim').disabled=true;try{const r=await fn.httpsCallable('claimDailyGift')();toast('+'+r.data.coins+' coins mile!')}catch(e){toast(e.message);$('claim').disabled=false}};
+function renderAds(s){const docs=s.docs||[];$('adsList').innerHTML=docs.length?docs.map(d=>{const x=d.data();return `<div class="item"><b>${esc(x.title||'Watch Ad')}</b><button class="btn" onclick="watchAd('${d.id}')">▶ Watch</button></div>`}).join(''):'No ads available right now.'}
+window.watchAd=async id=>{try{const ref=db.doc('ads/'+id),snap=await ref.get();if(!snap.exists||snap.data().active!==true)return toast('Ad not available');const url=safeUrl(snap.data().url);if(url==='#')return toast('Invalid ad link');await ref.update({clicks:firebase.firestore.FieldValue.increment(1)});await db.collection('adClicks').add({uid,adId:id,ts:firebase.firestore.FieldValue.serverTimestamp()});window.open(url,'_blank','noopener');}catch(e){toast('Ad open nahi hua: '+e.message)}};
+function renderProducts(s){const docs=s.docs||[];const arr=docs.filter(d=>storeFilter==='all'||d.data().type===storeFilter);$('productsList').innerHTML=arr.length?arr.map(d=>{const x=d.data();return `<div class="card product"><img src="${safeUrl(x.mediaUrl)}" onerror="this.style.display='none'"><div><b>${esc(x.title)}</b><div class="gold">₹${Number(x.price||0).toFixed(2)}</div><small>${esc(x.type||'product')}</small><button class="btn" onclick="buyProduct('${d.id}')">Buy Request</button></div></div>`}).join(''):'No products available.'}
+window.filterStore=t=>{storeFilter=t;db.collection('products').where('active','==',true).get().then(renderProducts)};
+window.buyProduct=async id=>{try{const p=await db.doc('products/'+id).get();if(!p.exists||p.data().active!==true)return toast('Product unavailable');const existing=await db.collection('purchaseRequests').where('uid','==',uid).where('productId','==',id).where('status','==','pending').limit(1).get();if(!existing.empty)return toast('Aapki request pehle se pending hai');await db.collection('purchaseRequests').add({uid,playerName:ud.name||'Player',productId:id,productTitle:p.data().title||'Product',price:Number(p.data().price||0),status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Buy request Admin ko bhej di gayi');}catch(e){toast(e.message)}};
+function renderMyPurchases(s){const docs=s.docs||[];$('myPurchases').innerHTML=docs.length?docs.map(d=>{const x=d.data();return `<div class="item"><b>${esc(x.productTitle)}</b><br><span class="pill">${esc(x.status||'pending')}</span>${x.status==='approved'&&x.deliveryUrl?`<br><a style="color:#70b7ff" href="${safeUrl(x.deliveryUrl)}" target="_blank" rel="noopener">Open purchased item</a>`:''}</div>`}).join(''):'No purchases yet.'}
+function renderAdminRequests(s){const docs=s.docs||[];$('adminRequests').innerHTML=docs.length?docs.map(d=>{const x=d.data();return `<div class="item"><b>${esc(x.productTitle)}</b><br><small>Player: ${esc(x.playerName)} • ${esc(x.uid)}</small><br>₹${Number(x.price||0).toFixed(2)}<div class="row"><button class="btn" onclick="approveBuy('${d.id}')">Confirm</button><button class="btn" style="background:#8e2448" onclick="rejectBuy('${d.id}')">Reject</button></div></div>`}).join(''):'No pending requests.'}
+window.approveBuy=async id=>{try{await db.doc('purchaseRequests/'+id).update({status:'approved',approvedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Purchase approved')}catch(e){toast(e.message)}};
+window.rejectBuy=async id=>{try{await db.doc('purchaseRequests/'+id).update({status:'rejected',rejectedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Request rejected')}catch(e){toast(e.message)}};
+async function uploadFile(file,path){const ref=storage.ref(path);await ref.put(file);return await ref.getDownloadURL()}
+window.uploadLoginPhoto=async()=>{try{if(!isAdmin)throw Error('Admin access required');const f=$('loginPhoto').files[0];if(!f)return toast('Photo select karein');const url=await uploadFile(f,'app/login-background/'+Date.now()+'_'+f.name);await db.doc('appSettings/main').set({loginBg:url},{merge:true});toast('Login photo updated')}catch(e){toast(e.message)}};
+window.addAnnouncement=async()=>{try{if(!isAdmin)throw Error('Admin access required');const text=$('announcement').value.trim();if(!text)return toast('Message likhein');await db.collection('announcements').add({text,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('announcement').value='';toast('Slider message added')}catch(e){toast(e.message)}};
+function renderAdminAnnouncements(s){$('adminAnnouncements').innerHTML=(s.docs||[]).map(d=>`<div class="item">${esc(d.data().text)} <button class="btn" onclick="deleteDoc('announcements','${d.id}')">Delete</button></div>`).join('')}
+window.addAd=async()=>{try{if(!isAdmin)throw Error('Admin access required');const title=$('adTitle').value.trim(),url=safeUrl($('adUrl').value.trim());if(!title||url==='#')return toast('Valid title aur https link daalein');await db.collection('ads').add({title,url,active:true,clicks:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('adTitle').value=$('adUrl').value='';toast('Ad link added')}catch(e){toast(e.message)}};
+function renderAdminAds(s){$('adminAds').innerHTML=(s.docs||[]).map(d=>{const x=d.data();return `<div class="item">${esc(x.title)} • Clicks: <b class="gold">${x.clicks||0}</b> • ${x.active?'Active':'Off'}<button class="btn" onclick="toggleAd('${d.id}',${!!x.active})">${x.active?'Disable':'Enable'}</button><button class="btn" style="background:#8e2448" onclick="deleteDoc('ads','${d.id}')">Delete</button></div>`}).join('')||'No ads added.'}
+window.toggleAd=async(id,on)=>{try{await db.doc('ads/'+id).update({active:!on})}catch(e){toast(e.message)}};
+window.addProduct=async()=>{try{if(!isAdmin)throw Error('Admin access required');const title=$('prodTitle').value.trim(),price=Number($('prodPrice').value),type=$('prodType').value,file=$('prodFile').files[0];let url=$('prodUrl').value.trim();if(!title||!Number.isFinite(price)||price<0)return toast('Product name aur valid price daalein');if(file)url=await uploadFile(file,'store/'+Date.now()+'_'+file.name);url=safeUrl(url);if(url==='#')return toast('Valid preview URL ya file select karein');await db.collection('products').add({title,price,type,mediaUrl:url,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('prodTitle').value=$('prodPrice').value=$('prodUrl').value='';$('prodFile').value='';toast('Product added')}catch(e){toast(e.message)}};
+window.deleteDoc=async(col,id)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc(col+'/'+id).delete();toast('Deleted')}catch(e){toast(e.message)}};
+</script>
+</body></html>
