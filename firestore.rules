@@ -1,0 +1,10 @@
+rules_version='2';service cloud.firestore{match /databases/{d}/documents{
+ function isAdmin(){return exists(/databases/$(d)/documents/admins/$(request.auth.uid))&&get(/databases/$(d)/documents/admins/$(request.auth.uid)).data.active!=false}
+ match /users/{u}{allow read:if request.auth.uid==u||isAdmin();
+  allow create:if request.auth.uid==u&&request.resource.data.keys().hasOnly(['name','email','playerId','created','giftDay']);allow update:if false}
+ match /wallets/{u}{allow read:if request.auth.uid==u||isAdmin();allow write:if false}
+ match /transactions/{t}{allow read:if request.auth.uid==resource.data.uid||isAdmin();allow write:if false}
+ match /appSettings/{x}{allow read:if true;allow write:if isAdmin()}
+ match /supportLinks/{x}{allow read:if true;allow write:if isAdmin()}
+ match /admins/{a}{allow read:if request.auth.uid==a;allow write:if false}
+}}

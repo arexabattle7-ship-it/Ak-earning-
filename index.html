@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AK ERNING</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#0a0b1e;color:#fff;font-family:system-ui,sans-serif;height:100vh;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+main{flex:1;overflow-y:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
+.screen{display:none}.screen.on{display:block;animation:f .25s}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.card{background:linear-gradient(145deg,#1a1445,#0d1b4d);border:1px solid #7b3fe4;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 0 14px #7b3fe455}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(90deg,#7b3fe4,#2d8cff);margin-top:8px}
+.btn:disabled{opacity:.4}.gold{color:#ffc933;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.gift{text-align:center;padding:12px 4px;border-radius:12px;background:#10206a;border:2px solid #2d8cff}
+.gift.done{border-color:#2ecc71;opacity:.6}.gift.next{border-color:#ff9f1a;box-shadow:0 0 12px #ff9f1a}
+nav{display:flex;background:#06071a;border-top:1px solid #7b3fe4;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:#8a8fc0;font-size:12px}nav button.on{color:#ffc933}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#4b1fa8,#0a0b1e 70%);display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center;z-index:9}
+h1{font-size:30px}#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:20px;display:none;z-index:99}
+</style></head><body>
+<div id="login"><div style="font-size:56px">👑</div><h1 id="lh">AK ERNING</h1><h2 style="margin-top:20px">Welcome Back</h2><p id="ls" style="color:#b9b4ff;margin-bottom:20px">Login to Continue</p>
+<input id="em" type="email" placeholder="Email" style="padding:13px;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;margin:4px 0"><input id="pw" type="password" placeholder="Password (min 6)" style="padding:13px;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;margin:4px 0">
+<button class="btn" id="ebtn">Login</button><button class="btn" id="rbtn" style="background:#1d2a6b">Naya Account Banao</button>
+<button class="btn" id="gbtn" style="background:#fff;color:#222;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 48 48" style="vertical-align:middle;margin-right:10px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Continue with Google</button></div>
+<div id="app"><main>
+<section class="screen on" id="s-home"><div class="card"><b id="uname">Player</b><div style="font-size:12px;color:#b9b4ff" id="pid"></div>
+<div style="margin-top:8px">🪙 <span class="gold" id="coins">0</span> coins</div></div>
+<div class="card" onclick="go('gift')">🎁 <b>Daily Free Gift</b><div style="font-size:12px">Roz claim karo</div></div>
+<div class="card" onclick="go('wallet')">💰 <b>Wallet</b></div>
+<div class="card" id="support"><b>Support</b><div id="sl" style="margin-top:6px"></div></div></section>
+<section class="screen" id="s-gift"><h2>🎁 Free Gift</h2><p id="gmsg" style="margin:6px 0"></p><div class="grid" id="gg"></div><button class="btn" id="claim">Claim</button></section>
+<section class="screen" id="s-earn"><div class="card"><b>Watch Ads &amp; Earn</b><p style="font-size:13px">Ad network (AdMob) + server verification connect hone par chalu hoga.</p><button class="btn" disabled>Configuration required</button></div></section>
+<section class="screen" id="s-wallet"><div class="card">Available: <span class="gold" id="wc">0</span> coins<br>≈ ₹<span id="wr">0</span></div>
+<button class="btn" disabled>Withdraw – payout provider/KYC configuration required</button><h3 style="margin:14px 0 6px">History</h3><div id="tx"></div></section>
+<section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" onclick="auth.signOut()">Logout</button></section>
+</main><nav id="nav"></nav></div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",authDomain:"ak-earning-501ff.firebaseapp.com",projectId:"ak-earning-501ff",storageBucket:"ak-earning-501ff.firebasestorage.app",messagingSenderId:"531961244637",appId:"1:531961244637:android:ba884fd69d2222482be434"});
+const auth=firebase.auth(),db=firebase.firestore(),fn=firebase.functions();
+const $=i=>document.getElementById(i);let uid,cfg={rewards:[100,200,500,600,1000,5000],enabled:true},ud={};
+const toast=t=>{$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)};
+const tabs=[['home','🏠','Home'],['earn','💎','Earn'],['wallet','👛','Wallet'],['profile','👤','Profile']];
+$('nav').innerHTML=tabs.map(t=>`<button id="n-${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');
+const stack=['home'];
+function go(s,back){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('n-'+s)?.classList.add('on');if(!back)stack.push(s)}
+window.addEventListener('popstate',()=>{});
+document.addEventListener('backbutton',()=>{stack.pop();if(stack.length)go(stack[stack.length-1],1)});
+const lerr=e=>{const m={'auth/invalid-credential':'Email ya password galat','auth/email-already-in-use':'Email pehle se registered hai','auth/weak-password':'Password kam se kam 6 akshar','auth/operation-not-allowed':'Firebase me Email/Password ON nahi hai','auth/invalid-email':'Email galat hai','auth/unauthorized-domain':'Domain Firebase me authorized nahi'};alert(m[e.code]||e.code+' '+e.message)};
+$('ebtn').onclick=()=>auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(lerr);
+$('rbtn').onclick=()=>auth.createUserWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(lerr);
+$('gbtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast(e.message));
+auth.onAuthStateChanged(async u=>{
+ if(!u){$('login').style.display='flex';return}
+ uid=u.uid;$('login').style.display='none';
+ const r=db.doc('users/'+uid);
+ if(!(await r.get()).exists)await r.set({name:u.displayName||(u.email||'Player').split('@')[0],email:u.email||'',playerId:'AK'+uid.slice(0,6).toUpperCase(),created:firebase.firestore.FieldValue.serverTimestamp(),giftDay:0});
+ r.onSnapshot(s=>{ud=s.data()||{};$('uname').textContent=ud.name;$('pid').textContent='ID: '+ud.playerId;$('pf').innerHTML=`<b>${ud.name}</b><br>${ud.email}<br>ID: ${ud.playerId}`;renderGift()});
+ db.doc('wallets/'+uid).onSnapshot(s=>{const c=(s.data()||{}).coins||0;$('coins').textContent=$('wc').textContent=c;$('wr').textContent=(c/(cfg.rate||100)).toFixed(2)});
+ db.collection('transactions').where('uid','==',uid).orderBy('ts','desc').limit(30).onSnapshot(s=>{$('tx').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="card">${x.type}: <span class="gold">+${x.coins}</span></div>`}).join('')||'Koi transaction nahi'});
+});
+db.doc('appSettings/main').onSnapshot(s=>{if(!s.exists)return;cfg={...cfg,...s.data()};
+ if(cfg.loginHeading)$('lh').textContent=cfg.loginHeading;if(cfg.loginSubtitle)$('ls').textContent=cfg.loginSubtitle;
+ if(cfg.loginBg)$('login').style.background=`url(${cfg.loginBg}) center/cover`;renderGift()});
+db.collection('supportLinks').onSnapshot(s=>{$('sl').innerHTML=s.docs.map(d=>{const x=d.data();return `<a style="color:#2d8cff;display:block;margin:4px 0" href="${x.url}" target="_blank">${x.label}</a>`}).join('')||'<small>Admin ne abhi links nahi jode</small>'});
+function renderGift(){const day=ud.giftDay||0;$('gg').innerHTML=cfg.rewards.map((c,i)=>`<div class="gift ${i<day%cfg.rewards.length&&day>0&&i<day?'done':''} ${i==day%cfg.rewards.length?'next':''}">Day ${i+1}<br>🪙<br><b class="gold">${c}</b></div>`).join('');
+ const last=ud.lastClaim?ud.lastClaim.toMillis():0,wait=last+864e5-Date.now();
+ $('claim').disabled=!cfg.enabled||wait>0;$('gmsg').textContent=!cfg.enabled?'Daily gift abhi band hai':wait>0?'Next claim: '+Math.ceil(wait/36e5)+' ghante me':'Aaj ka gift ready!'}
+$('claim').onclick=async()=>{$('claim').disabled=true;try{const r=await fn.httpsCallable('claimDailyGift')();toast('+'+r.data.coins+' coins mile!')}catch(e){toast(e.message)}};
+setInterval(()=>ud.lastClaim&&renderGift(),60000);go('home',1);
+</script></body></html>

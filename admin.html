@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AK ERNING Admin</title>
+<style>*{box-sizing:border-box}body{background:#0a0b1e;color:#fff;font-family:system-ui;padding:16px}input,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;font-size:15px}button{background:linear-gradient(90deg,#7b3fe4,#2d8cff);border:0;font-weight:700}.c{border:1px solid #7b3fe4;border-radius:14px;padding:12px;margin:12px 0}</style></head><body>
+<h2>👑 AK ERNING Admin</h2><div id="lg"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="in">Login</button></div><p id="err" style="color:#ff6b6b"></p><div id="p" style="display:none">
+<div class="c"><b>App Settings (live update)</b><input id="rw" placeholder="Gift rewards: 100,200,500,600,1000,5000"><input id="rate" placeholder="Coins per ₹1 (default 100)">
+<input id="lh" placeholder="Login heading"><input id="ls" placeholder="Login subtitle"><input id="lb" placeholder="Login background image URL"><label><input type="checkbox" id="en" style="width:auto"> Daily gift enabled</label><button id="save">Save</button></div>
+<div class="c"><b>Support link add</b><input id="lbl" placeholder="Label (e.g. Telegram)"><input id="url" placeholder="https://..."><button id="add">Add</button><div id="list"></div></div>
+<div class="c"><b>Players</b><input id="q" placeholder="Player ID (AKxxxxxx)"><button id="find">Search</button><div id="res"></div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>firebase.initializeApp({apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",authDomain:"ak-earning-501ff.firebaseapp.com",projectId:"ak-earning-501ff",storageBucket:"ak-earning-501ff.firebasestorage.app",messagingSenderId:"531961244637",appId:"1:531961244637:android:ba884fd69d2222482be434"});
+const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
+$('in').onclick=()=>{$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(e=>$('err').textContent=e.code+' - '+e.message)};
+auth.onAuthStateChanged(async u=>{if(!u)return;let a;try{a=await db.doc('admins/'+u.uid).get()}catch(e){$('err').textContent='Firestore error: '+e.message+' (rules deploy / database banayi?)';return}
+ if(!a.exists||a.data().active===false){$('err').innerHTML='Admin access nahi. Firestore me admins/'+u.uid+' document banao: active=true';return}
+ $('lg').style.display='none';$('p').style.display='block';
+ const s=(await db.doc('appSettings/main').get()).data()||{};$('rw').value=(s.rewards||[]).join(',');$('rate').value=s.rate||100;$('lh').value=s.loginHeading||'';$('ls').value=s.loginSubtitle||'';$('lb').value=s.loginBg||'';$('en').checked=s.enabled!==false;
+ db.collection('supportLinks').onSnapshot(q=>$('list').innerHTML=q.docs.map(d=>`<div>${d.data().label} <a href="#" onclick="db.doc('supportLinks/${d.id}').delete()">❌</a></div>`).join(''))});
+$('save').onclick=()=>db.doc('appSettings/main').set({rewards:$('rw').value.split(',').map(Number).filter(n=>n>0),rate:+$('rate').value||100,loginHeading:$('lh').value,loginSubtitle:$('ls').value,loginBg:$('lb').value,enabled:$('en').checked},{merge:true}).then(()=>alert('Saved'));
+$('add').onclick=()=>db.collection('supportLinks').add({label:$('lbl').value,url:$('url').value});
+$('find').onclick=async()=>{const q=await db.collection('users').where('playerId','==',$('q').value.trim().toUpperCase()).get();$('res').innerHTML=q.docs.map(d=>`<div>${d.data().name} – ${d.data().email}</div>`).join('')||'Nahi mila'};
+</script></body></html>
