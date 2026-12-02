@@ -113,15 +113,17 @@ h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:ce
 <script>
 // ====== 1) FIREBASE CONFIG: apna config yahan paste karein ======
 const firebaseConfig={
-  apiKey:"YOUR_API_KEY",
-  authDomain:"YOUR_PROJECT.firebaseapp.com",
-  projectId:"YOUR_PROJECT_ID",
-  storageBucket:"YOUR_PROJECT.appspot.com",
-  messagingSenderId:"YOUR_SENDER_ID",
-  appId:"YOUR_APP_ID"
+  apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",
+  authDomain:"ak-earning-501ff.firebaseapp.com",
+  databaseURL:"https://ak-earning-501ff-default-rtdb.firebaseio.com",
+  projectId:"ak-earning-501ff",
+  storageBucket:"ak-earning-501ff.firebasestorage.app",
+  messagingSenderId:"531961244637",
+  // Replace this Android app ID with the Web App ID from Firebase Console > Project settings > Your apps.
+  appId:"1:531961244637:android:ba884fd69d2222482be434"
 };
 // ====== 2) ADMIN EMAIL(S) ======
-const ADMIN_EMAILS=["youradmin@gmail.com"];
+const ADMIN_EMAILS=[]; // Add your actual admin email here, for example: ["admin@example.com"]
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,4 +219,20 @@ $('withdrawBtn').onclick=async()=>{try{if(!uid)throw Error('Login required');con
 function renderWithdrawalHistory(s){$('withdrawHistory').innerHTML=(s.docs||[]).map(d=>{const x=d.data();return `<div class="item">₹${Number(x.amount||0).toFixed(2)} • ${esc(x.upi||'')}<br><span class="pill">${esc(x.status||'pending')}</span></div>`}).join('')||'No withdrawal requests yet.'}
 function renderAdminWithdrawals(s){$('adminWithdrawals').innerHTML=(s.docs||[]).map(d=>{const x=d.data();return `<div class="item"><b>₹${Number(x.amount||0).toFixed(2)}</b><br><small>${esc(x.playerName||'Player')} • ${esc(x.uid)}<br>UPI: ${esc(x.upi||'')}</small><div class="row"><button class="btn" onclick="setWithdrawalStatus('${d.id}','approved')">Approve</button><button class="btn" style="background:#8e2448" onclick="setWithdrawalStatus('${d.id}','rejected')">Reject</button></div></div>`}).join('')||'No pending withdrawal requests.'}
 window.setWithdrawalStatus=async(id,status)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc('withdrawalRequests/'+id).update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Request '+status)}catch(e){toast(e.message)}};
-$('shareReferral').onclick=async()=>{const code=ud.referralCode||ud.playerId||('AK'+uid.slice(0,6).toUpperCase());const link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);try{if(na
+$('shareReferral').onclick=async()=>{
+  if(!uid)return toast('Pehle login karein');
+  const code=ud.referralCode||ud.playerId||('AK'+uid.slice(0,6).toUpperCase());
+  const link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);
+  try{
+    if(navigator.share) await navigator.share({title:'AK ERNING',text:'Join AK ERNING',url:link});
+    else if(navigator.clipboard){await navigator.clipboard.writeText(link);toast('Referral link copied');}
+    else toast(link);
+  }catch(e){if(e.name!=='AbortError')toast(e.message||'Share failed');}
+};
+
+// Keep the existing email/password and Google sign-in flow; Firebase Auth providers
+// must be enabled in the Firebase Console before these buttons can authenticate.
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('ebtn').click()});
+</script>
+</body>
+</html>
