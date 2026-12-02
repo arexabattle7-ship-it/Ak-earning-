@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AK ERNING Admin</title>
 <style>*{box-sizing:border-box}body{background:#0a0b1e;color:#fff;font-family:system-ui;padding:16px}input,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #7b3fe4;background:#14163a;color:#fff;font-size:15px}button{background:linear-gradient(90deg,#7b3fe4,#2d8cff);border:0;font-weight:700}.item{background:#101332;border:1px solid #393b82;padding:10px;border-radius:10px;margin:8px 0}.row{display:flex;gap:8px}.row button{flex:1}.c{border:1px solid #7b3fe4;border-radius:14px;padding:12px;margin:12px 0}</style></head><body>
-<h2>👑 AK ERNING Admin</h2><div id="lg"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="in">Login</button></div><p id="err" style="color:#ff6b6b"></p><div id="p" style="display:none">
+<h2>👑 AK ERNING Admin</h2><div id="lg"><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="in">Login</button><button type="button" id="showSignup" style="background:linear-gradient(90deg,#8b5cf6,#ec4899)">Create New Account</button><div id="signupBox" class="c" style="display:none"><b>Create Admin Login Account</b><input id="newAdminEmail" type="email" placeholder="New admin email"><input id="newAdminPass" type="password" placeholder="Password (6+ characters)"><input id="newAdminConfirm" type="password" placeholder="Confirm password"><button type="button" id="createAdmin">Create Account</button><p id="signupMsg" style="font-size:13px;overflow-wrap:anywhere"></p><small>Account banne ke baad UID ko Firestore ke admins collection mein document ID banakar active = true set karna zaroori hai. Iske bina Admin access nahi milega.</small></div></div><p id="err" style="color:#ff6b6b"></p><div id="p" style="display:none">
 <div class="c"><b>App Settings (live update)</b>
 <input id="rw" placeholder="Gift rewards: 100,200,500,600,1000,5000">
 <input id="rate" placeholder="Coins per ₹1 (default 100)">
@@ -15,11 +15,43 @@
 <div class="c"><b>Support link add</b><input id="lbl" placeholder="Label (e.g. Telegram)"><input id="url" placeholder="https://..."><button id="add">Add</button><div id="list"></div></div>
 <div class="c"><b>Players</b><input id="q" placeholder="Player ID (AKxxxxxx)"><button id="find">Search</button><div id="res"></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script>firebase.initializeApp({apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",authDomain:"ak-earning-501ff.firebaseapp.com",projectId:"ak-earning-501ff",storageBucket:"ak-earning-501ff.firebasestorage.app",messagingSenderId:"531961244637",appId:"1:531961244637:android:ba884fd69d2222482be434"});
+<script>const firebaseConfig={
+ apiKey:"AIzaSyA8ynZz_fV08I8Zz1VBq5Itk-8EKjZwMMc",
+ authDomain:"ak-earning-501ff.firebaseapp.com",
+ databaseURL:"https://ak-earning-501ff-default-rtdb.firebaseio.com",
+ projectId:"ak-earning-501ff",
+ storageBucket:"ak-earning-501ff.firebasestorage.app",
+ messagingSenderId:"531961244637",
+ appId:"1:531961244637:web:c40b0b8e9bec0fd42be434",
+ measurementId:"G-SK088F8JPR"
+};
+firebase.initializeApp(firebaseConfig);
+// A separate Firebase app creates the new Auth account without signing out the current Admin.
+const signupApp=firebase.initializeApp(firebaseConfig,'adminSignup');
+const signupAuth=signupApp.auth();
 const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
+$('showSignup').onclick=()=>{$('signupBox').style.display=$('signupBox').style.display==='none'?'block':'none';$('signupMsg').textContent=''};
+$('createAdmin').onclick=async()=>{
+ const email=$('newAdminEmail').value.trim().toLowerCase();
+ const password=$('newAdminPass').value;
+ const confirmPassword=$('newAdminConfirm').value;
+ $('signupMsg').textContent='';
+ if(!email||!password||!confirmPassword){$('signupMsg').textContent='Sabhi fields bharein.';return}
+ if(password.length<6){$('signupMsg').textContent='Password kam se kam 6 characters ka hona chahiye.';return}
+ if(password!==confirmPassword){$('signupMsg').textContent='Password match nahi hua.';return}
+ $('createAdmin').disabled=true;
+ try{
+  const credential=await signupAuth.createUserWithEmailAndPassword(email,password);
+  const newUid=credential.user.uid;
+  await signupAuth.signOut();
+  $('signupMsg').textContent='Account created! UID: '+newUid+' | Ab Firestore > admins mein isi UID ka document banayein aur active (boolean) = true set karein. Tabhi Admin login chalega.';
+  $('newAdminPass').value='';$('newAdminConfirm').value='';
+ }catch(e){$('signupMsg').textContent=e.code+' - '+e.message}
+ finally{$('createAdmin').disabled=false}
+};
 $('in').onclick=()=>{$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(e=>$('err').textContent=e.code+' - '+e.message)};
 auth.onAuthStateChanged(async u=>{if(!u)return;let a;try{a=await db.doc('admins/'+u.uid).get()}catch(e){$('err').textContent='Firestore error: '+e.message+' (rules deploy / database banayi?)';return}
- if(!a.exists||a.data().active===false){$('err').innerHTML='Admin access nahi. Firestore me admins/'+u.uid+' document banao: active=true';return}
+ if(!a.exists||a.data().active!==true){$('err').textContent='Admin access nahi. Authorized Admin UID ke admins/'+u.uid+' document mein active:true hona chahiye.';await auth.signOut();return}
  $('lg').style.display='none';$('p').style.display='block';
  const s=(await db.doc('appSettings/main').get()).data()||{};$('rw').value=(s.rewards||[]).join(',');$('rate').value=s.rate||100;$('lh').value=s.loginHeading||'';$('ls').value=s.loginSubtitle||'';$('lb').value=s.loginBg||'';$('hb').value=s.homeBanner||'';$('ticker').value=s.tickerText||'';$('en').checked=s.enabled!==false;
  db.collection('supportLinks').onSnapshot(q=>$('list').innerHTML=q.docs.map(d=>`<div class="item">${esc(d.data().label||'Support')} — ${esc(d.data().url||'')} <button onclick="deleteSupport('${d.id}')">Delete</button></div>`).join(''));
@@ -29,8 +61,8 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 $('save').onclick=()=>db.doc('appSettings/main').set({
  rewards:$('rw').value.split(',').map(Number).filter(n=>n>0),
  rate:+$('rate').value||100, loginHeading:$('lh').value,
- loginSubtitle:$('ls').value, loginBg:$('lb').value,
- homeBanner:$('hb').value, tickerText:$('ticker').value,
+ loginSubtitle:$('ls').value, loginBg:$('lb').value, loginPhoto:$('lb').value,
+ homeBanner:$('hb').value, tickerText:$('ticker').value, announcement:$('ticker').value,
  enabled:$('en').checked
 },{merge:true}).then(()=>alert('Settings saved')).catch(e=>alert(e.message));
 $('add').onclick=()=>{const label=$('lbl').value.trim(),url=$('url').value.trim();if(!label||!/^https:\/\//i.test(url))return alert('Label aur valid https URL daalein');db.collection('supportLinks').add({label,url,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{$('lbl').value='';$('url').value=''}).catch(e=>alert(e.message));};
