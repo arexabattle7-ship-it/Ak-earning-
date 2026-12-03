@@ -13,8 +13,10 @@ body{background:#08091b;color:#fff;font-family:system-ui,sans-serif;height:100vh
 .btn:disabled{opacity:.4}.gold{color:#ffd044;font-weight:800}
 input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #7043d9;background:#101332;color:white;margin:5px 0;font:inherit}
 textarea{min-height:72px;resize:vertical}small,.muted{color:#bcb9df;font-size:12px}
-nav{display:flex;flex-wrap:wrap;background:#050617;border-top:1px solid #7540df;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-width:58px;padding:10px 2px;background:none;border:0;color:#9295bb;font-size:11px}nav button.on{color:#ffd044}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:linear-gradient(180deg,#11102c,#060716);border-top:1px solid #7540df;padding:8px 7px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px #713be344;flex-shrink:0}
+nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 2px;border:1px solid transparent;border-radius:12px;background:transparent;color:#a5a3c8;font-size:10px;font-weight:650;line-height:1.2}
+nav button .nav-icon{font-size:21px;line-height:1}
+nav button.on{color:#ffe16a;background:linear-gradient(145deg,#422080,#18265a);border-color:#8750f5;box-shadow:0 0 13px #8545ff66}
 #login{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,#4b1fa8,#090a1c 70%);display:flex;flex-direction:column;justify-content:center;padding:24px;text-align:center;z-index:9;background-position:center;background-size:cover}
 h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
 #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000e;padding:10px 18px;border-radius:20px;display:none;z-index:99;max-width:90%;text-align:center}
@@ -95,7 +97,7 @@ h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:ce
   <div class="card"><b>Referral Rewards</b><p class="muted">Referral reward Admin ke configured reward system ke through credit hoga.</p></div>
  </section>
  <section class="screen" id="s-support"><h2>🎧 Support</h2><div class="card"><b>Contact Support</b><div id="supportScreenLinks" style="margin-top:10px">Support links loading...</div></div></section>
- <section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" onclick="auth.signOut()">Logout</button></section>
+ <section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" id="adminAccess" style="display:none" onclick="go('admin')">👑 Open Admin Panel</button><button class="btn" onclick="auth.signOut()">Logout</button></section>
  <section class="screen" id="s-admin"><h2>👑 Admin Panel</h2><p class="muted" style="margin-bottom:10px">Admin tools. Changes are synced through Firebase.</p>
   <div class="card"><h3>🏆 Create Tournament</h3><input id="tourName" placeholder="Tournament name (e.g. Free Fire Solo Match)"><input id="tourGame" placeholder="Game name"><select id="tourMode"><option>Solo</option><option>Duo</option><option>Squad</option><option>1v1</option><option>2v2</option><option>4v4</option></select><input id="tourDate" type="datetime-local"><div class="row"><input id="tourSlots" type="number" min="2" max="1000" placeholder="Max players"><input id="tourEntry" type="number" min="0" placeholder="Entry fee (coins)"></div><input id="tourPrize" placeholder="Prize details (e.g. 500 coins)" ><textarea id="tourRules" placeholder="Tournament rules / room details (optional)"></textarea><button class="btn" onclick="createAkTournament()">Publish Tournament</button><small>Publish karne par Player app ke Tournament tab mein live dikhega.</small></div><div class="card"><h3>Manage Tournaments</h3><div id="adminTournamentList">No tournaments yet.</div></div>
   <div class="card"><h3>Home Banner Photo</h3><input id="bannerPhoto" type="file" accept="image/*"><button class="btn" onclick="uploadHomeBanner()">Upload / Change Home Banner</button><small>Home dashboard ka bada banner yahan se badlein.</small></div>
@@ -161,8 +163,8 @@ async function ensureUser(user){
  return snap.data()||{};
 }
 async function checkAdmin(user){try{const snap=await db.doc('admins/'+user.uid).get();return snap.exists && snap.data().active===true;}catch(e){console.warn('Admin check skipped for player:',e.code||e.message);return false;}}
-const TABS=[['home','🏠','Home'],['tournaments','🏆','Tournament'],['gift','🎁','Gift'],['earn','💎','Earn'],['store','🛍️','Store'],['wallet','👛','Wallet'],['refer','👥','Refer'],['support','🎧','Help'],['profile','👤','Profile']];
-function buildNav(){const tabs=TABS.slice();if(isAdmin)tabs.push(['admin','👑','Admin']);$('nav').innerHTML=tabs.map(x=>`<button data-t="${x[0]}" onclick="go('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join('')}
+const TABS=[['home','🏠','Home'],['tournaments','🏆','Tournament'],['wallet','👛','Wallet'],['refer','👥','Refer'],['profile','👤','My Account']];
+function buildNav(){$('nav').innerHTML=TABS.map(x=>`<button data-t="${x[0]}" onclick="go('${x[0]}')"><span class="nav-icon">${x[1]}</span><span>${x[2]}</span></button>`).join('');$('adminAccess').style.display=isAdmin?'block':'none'}
 window.go=n=>{document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+n));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));if(n==='profile')$('pf').innerHTML=`<b>${esc(ud.name||'Player')}</b><br><small>${esc(ud.email||'')}</small><br><small>ID: ${esc(ud.playerId||'')}</small>`;if(n==='tournaments')loadAkTournaments();if(n==='admin'&&isAdmin)loadAdminAkTournaments();if(n==='wallet')loadCoinHistory();if(n==='store')loadStore();if(n==='gift')renderGifts()};
 window.deleteDoc=async(col,id)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc(col+'/'+id).delete();toast('Deleted')}catch(e){toast(errMsg(e))}};
 function paintUser(){const c=Number(ud.coins||0);$('uname').textContent=ud.name||'Player';$('pid').textContent=ud.playerId||'';$('coins').textContent=c;$('wc').textContent=c;$('homeRupees').textContent=(c/100).toFixed(2);$('wr').textContent=(c/100).toFixed(2);$('refCode').textContent=ud.referralCode||ud.playerId||''}
