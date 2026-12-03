@@ -71,6 +71,7 @@ h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:ce
  </section>
  <section class="screen" id="s-gift"><h2>🎁 Daily Free Gift</h2><p id="gmsg" class="muted" style="margin:6px 0"></p><div class="grid" id="gg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div><button class="btn" id="claim">Claim Gift</button></section>
  <section class="screen" id="s-earn"><h2>💎 Earn Coins</h2><div class="card"><b>Watch Ads & Earn</b><p class="muted" style="margin:6px 0">Admin ke add kiye hue ads yahan dikhenge.</p><div id="adsList">No ads available right now.</div></div></section>
+ <section class="screen" id="s-tournaments"><h2>🏆 Tournaments</h2><p class="muted" style="margin-bottom:10px">Open tournaments join karein aur apni registrations dekhein.</p><div id="tournamentList"><div class="item">Tournaments loading...</div></div><h3 style="margin:14px 0 6px">My Tournament Entries</h3><div id="myTournamentEntries"></div></section>
  <section class="screen" id="s-store"><h2>🛍️ Photo & Video Store</h2><p class="muted" style="margin-bottom:10px">Product select karke Buy Request bhejein. Admin approval ke baad purchase confirm hoga.</p>
   <div class="row"><button class="btn" onclick="filterStore('all')">All</button><button class="btn" onclick="filterStore('photo')">Photos</button><button class="btn" onclick="filterStore('video')">Videos</button></div>
   <div id="productsList"></div><h3 style="margin:14px 0 6px">My Purchases</h3><div id="myPurchases"></div>
@@ -96,6 +97,7 @@ h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:ce
  <section class="screen" id="s-support"><h2>🎧 Support</h2><div class="card"><b>Contact Support</b><div id="supportScreenLinks" style="margin-top:10px">Support links loading...</div></div></section>
  <section class="screen" id="s-profile"><div class="card" id="pf"></div><button class="btn" onclick="auth.signOut()">Logout</button></section>
  <section class="screen" id="s-admin"><h2>👑 Admin Panel</h2><p class="muted" style="margin-bottom:10px">Admin tools. Changes are synced through Firebase.</p>
+  <div class="card"><h3>🏆 Create Tournament</h3><input id="tourName" placeholder="Tournament name (e.g. Free Fire Solo Match)"><input id="tourGame" placeholder="Game name"><select id="tourMode"><option>Solo</option><option>Duo</option><option>Squad</option><option>1v1</option><option>2v2</option><option>4v4</option></select><input id="tourDate" type="datetime-local"><div class="row"><input id="tourSlots" type="number" min="2" max="1000" placeholder="Max players"><input id="tourEntry" type="number" min="0" placeholder="Entry fee (coins)"></div><input id="tourPrize" placeholder="Prize details (e.g. 500 coins)" ><textarea id="tourRules" placeholder="Tournament rules / room details (optional)"></textarea><button class="btn" onclick="createAkTournament()">Publish Tournament</button><small>Publish karne par Player app ke Tournament tab mein live dikhega.</small></div><div class="card"><h3>Manage Tournaments</h3><div id="adminTournamentList">No tournaments yet.</div></div>
   <div class="card"><h3>Home Banner Photo</h3><input id="bannerPhoto" type="file" accept="image/*"><button class="btn" onclick="uploadHomeBanner()">Upload / Change Home Banner</button><small>Home dashboard ka bada banner yahan se badlein.</small></div>
   <div class="card"><h3>Login Page Photo</h3><input id="loginPhoto" type="file" accept="image/*"><button class="btn" onclick="uploadLoginPhoto()">Upload / Change Photo</button><small>Image Firebase Storage mein upload hogi.</small></div>
   <div class="card"><h3>Top Text Slider</h3><textarea id="announcement" placeholder="Slider mein dikhane ke liye message likhein"></textarea><button class="btn" onclick="addAnnouncement()">Add Slider Message</button><div id="adminAnnouncements"></div></div>
@@ -113,126 +115,62 @@ h1{font-size:30px}h2{margin-bottom:10px}.row{display:flex;gap:8px;align-items:ce
 <script>
 // ====== 1) FIREBASE CONFIG: apna config yahan paste karein ======
 const firebaseConfig={
-  apiKey:"AIzaSyB8dRFzQW0rbd6H8xAvXn62Y-KnQrGPPUE",
+  apiKey:"AIzaSyA8ynZz_fV08I8Zz1VBq5Itk-8EKjZwMMc",
   authDomain:"ak-earning-501ff.firebaseapp.com",
   databaseURL:"https://ak-earning-501ff-default-rtdb.firebaseio.com",
   projectId:"ak-earning-501ff",
   storageBucket:"ak-earning-501ff.firebasestorage.app",
   messagingSenderId:"531961244637",
-  // Replace this Android app ID with the Web App ID from Firebase Console > Project settings > Your apps.
-  appId:"1:531961244637:android:ba884fd69d2222482be434"
+  appId:"1:531961244637:web:c40b0b8e9bec0fd42be434",
+  measurementId:"G-SK088F8JPR"
 };
-// ====== 2) ADMIN EMAIL(S) ======
-const ADMIN_EMAILS=[]; // Add your actual admin email here, for example: ["admin@example.com"]
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>/^https?:\/\//i.test(u)?u:'#';
-let toastT;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?u:'#';
+let toastT;function toast(m){const t=$('toast');t.textContent=String(m);t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
 const errMsg=e=>({
- 'auth/invalid-email':'Email sahi nahi hai',
- 'auth/missing-password':'Password daalein',
- 'auth/weak-password':'Password kam se kam 6 character ka rakhein',
- 'auth/email-already-in-use':'Ye email pehle se registered hai, Login karein',
- 'auth/user-not-found':'Account nahi mila, pehle register karein',
- 'auth/wrong-password':'Password galat hai',
- 'auth/invalid-credential':'Email ya password galat hai',
- 'auth/too-many-requests':'Bahut zyada try, thodi der baad karein',
- 'auth/network-request-failed':'Internet check karein',
- 'auth/unauthorized-domain':'Ye domain Firebase > Authentication > Settings > Authorized domains mein add karein',
- 'auth/operation-not-allowed':'Firebase Console mein ye sign-in method enable karein',
- 'auth/popup-blocked':'Popup block hai, allow karein'
+ 'auth/invalid-email':'Email sahi nahi hai','auth/missing-password':'Password daalein','auth/weak-password':'Password kam se kam 6 character ka rakhein',
+ 'auth/email-already-in-use':'Ye email pehle se registered hai, Login karein','auth/user-not-found':'Account nahi mila, pehle register karein',
+ 'auth/wrong-password':'Password galat hai','auth/invalid-credential':'Email ya password galat hai','auth/too-many-requests':'Bahut zyada try, thodi der baad karein',
+ 'auth/network-request-failed':'Internet check karein','auth/unauthorized-domain':'Firebase Authentication > Settings > Authorized domains mein is domain ko add karein',
+ 'auth/operation-not-allowed':'Firebase Console mein sign-in method enable karein',
+ 'auth/popup-blocked':'Popup block hai; Google login redirect try karein',
+ 'permission-denied':'Firestore Rules ne request roki. firestore.rules deploy karein aur Admin UID document banayein.',
+ 'storage/unauthorized':'Storage Rules ya Admin permission check karein.',
+ 'unavailable':'Firebase temporarily unavailable. Internet check karke dobara try karein.'
 }[e.code]||e.message||'Error');
 
-let auth,db,storage,uid=null,ud={},isAdmin=false;
-if(firebaseConfig.apiKey==='YOUR_API_KEY'){
-  toast('firebaseConfig abhi paste nahi kiya (script ke top par)');
-}else{
-  firebase.initializeApp(firebaseConfig);
-  auth=firebase.auth();db=firebase.firestore();storage=firebase.storage();
-}
-const needFb=()=>{if(!auth){toast('Pehle firebaseConfig paste karein');return false}return true};
-
-async function uploadFile(f,path){const r=storage.ref(path);await r.put(f);return r.getDownloadURL()}
-
-// ---- Login / Register / Google ----
-function creds(){const email=$('em').value.trim(),pw=$('pw').value;if(!email||!pw){toast('Email aur password daalein');return null}return{email,pw}}
+let auth=null,db=null,storage=null,uid=null,ud={},isAdmin=false,unsubs=[];
+const firebaseReady=()=>firebaseConfig.apiKey.startsWith('AIza') && !firebaseConfig.projectId.includes('PASTE');
+if(!firebaseReady()) toast('Firebase Web App config paste karna baaki hai. Firebase Console > Project settings > Your apps > Web app se config copy karein.');
+else { try { firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); storage=firebase.storage(); } catch(e){ console.error(e); toast('Firebase initialize nahi hua: '+e.message); } }
+const needFb=()=>{if(!auth){toast('Pehle sahi Firebase Web App config paste karein');return false}return true};
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){console.error(e);toast(errMsg(e))}finally{btn.disabled=false}}
-$('ebtn').onclick=()=>{if(!needFb())return;const c=creds();if(!c)return;busy($('ebtn'),()=>auth.signInWithEmailAndPassword(c.email,c.pw))};
+async function uploadFile(file,path){if(!file)throw Error('File select karein');const r=storage.ref(path);await r.put(file);return await r.getDownloadURL()}
+function creds(){const email=$('em').value.trim(),pw=$('pw').value;if(!email||!pw){toast('Email aur password daalein');return null}return{email,pw}}
+$('ebtn').onclick=()=>{if(!needFb())return;const c=creds();if(c)busy($('ebtn'),()=>auth.signInWithEmailAndPassword(c.email,c.pw))};
 $('rbtn').onclick=()=>{if(!needFb())return;const c=creds();if(!c)return;if(c.pw.length<6)return toast('Password kam se kam 6 character ka rakhein');busy($('rbtn'),()=>auth.createUserWithEmailAndPassword(c.email,c.pw))};
-$('gbtn').onclick=()=>{if(!needFb())return;busy($('gbtn'),async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await auth.signInWithRedirect(p);else throw e}})};
+$('gbtn').onclick=()=>{if(!needFb())return;busy($('gbtn'),async()=>{const provider=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(provider)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))await auth.signInWithRedirect(provider);else throw e}})};
 if(auth)auth.getRedirectResult().catch(e=>toast(errMsg(e)));
 
-// ---- User document ----
-async function ensureUser(u){
-  const ref=db.doc('users/'+u.uid);let snap=await ref.get();
-  if(!snap.exists){
-    const refBy=new URLSearchParams(location.search).get('ref')||'';
-    await ref.set({name:u.displayName||(u.email||'Player').split('@')[0],email:u.email||'',coins:0,
-      playerId:'AK'+u.uid.slice(0,6).toUpperCase(),referralCode:'AK'+u.uid.slice(0,6).toUpperCase(),
-      referredBy:refBy,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    snap=await ref.get();
-  }
-  return snap.data();
+async function ensureUser(user){
+ const ref=db.doc('users/'+user.uid);let snap=await ref.get();
+ if(!snap.exists){const refBy=new URLSearchParams(location.search).get('ref')||'';const id='AK'+user.uid.slice(0,6).toUpperCase();
+  await ref.set({name:user.displayName||(user.email||'Player').split('@')[0],email:user.email||'',coins:0,playerId:id,referralCode:id,referredBy:refBy,createdAt:firebase.firestore.FieldValue.serverTimestamp()});snap=await ref.get();}
+ return snap.data()||{};
 }
-
-// ---- Navigation ----
-const TABS=[['home','🏠','Home'],['gift','🎁','Gift'],['earn','💎','Earn'],['store','🛍️','Store'],['wallet','👛','Wallet'],['refer','👥','Refer'],['support','🎧','Help'],['profile','👤','Profile']];
-function buildNav(){const t=TABS.slice();if(isAdmin)t.push(['admin','👑','Admin']);$('nav').innerHTML=t.map(x=>`<button data-t="${x[0]}" onclick="go('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join('')}
-window.go=n=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));if(n==='profile')$('pf').innerHTML=`<b>${esc(ud.name||'Player')}</b><br><small>${esc(ud.email||'')}</small><br><small>ID: ${esc(ud.playerId||'')}</small>`};
-window.deleteDoc=async(col,id)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc(col+'/'+id).delete();toast('Deleted')}catch(e){toast(e.message)}};
-
-function paintUser(){
-  $('uname').textContent=ud.name||'Player';$('pid').textContent=ud.playerId||'';
-  const c=Number(ud.coins||0);$('coins').textContent=c;$('wc').textContent=c;
-  $('homeRupees').textContent=(c/100).toFixed(2);$('wr').textContent=(c/100).toFixed(2);
-  $('refCode').textContent=ud.referralCode||ud.playerId||'';
-}
-
-let unsubs=[];
-function listen(){
-  unsubs.forEach(u=>u());unsubs=[];
-  unsubs.push(db.doc('users/'+uid).onSnapshot(s=>{ud=s.data()||ud;paintUser()}));
-  unsubs.push(db.collection('withdrawalRequests').where('uid','==',uid).onSnapshot(renderWithdrawalHistory,e=>console.warn(e)));
-  unsubs.push(db.collection('supportLinks').onSnapshot(s=>{
-    $('supportScreenLinks').innerHTML=s.docs.map(d=>`<a class="btn" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(safeUrl(d.data().url))}">${esc(d.data().label||'Support')}</a>`).join('')||'No support links.';
-    if(isAdmin)renderAdminSupportLinks(s)},e=>console.warn(e)));
-  unsubs.push(db.doc('appSettings/main').onSnapshot(s=>{const d=s.data()||{};if(d.homeBanner)$('homeBanner').src=d.homeBanner},e=>console.warn(e)));
-  if(isAdmin)unsubs.push(db.collection('withdrawalRequests').onSnapshot(renderAdminWithdrawals,e=>console.warn(e)));
-}
-
-if(auth)auth.onAuthStateChanged(async u=>{
-  if(u){
-    try{
-      uid=u.uid;ud=await ensureUser(u);
-      isAdmin=ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase())||ud.role==='admin';
-      buildNav();paintUser();go('home');listen();
-      $('login').style.display='none';
-    }catch(e){console.error(e);toast('Login hua, par data load nahi hua: '+e.message+' (Firestore rules check karein)');await auth.signOut()}
-  }else{
-    unsubs.forEach(x=>x());unsubs=[];uid=null;ud={};isAdmin=false;$('login').style.display='flex';
-  }
-});
-
-window.uploadHomeBanner=async()=>{try{if(!isAdmin)throw Error('Admin access required');const f=$('bannerPhoto').files[0];if(!f)return toast('Banner photo select karein');const url=await uploadFile(f,'app/home-banner/'+Date.now()+'_'+f.name);await db.doc('appSettings/main').set({homeBanner:url},{merge:true});toast('Home banner updated')}catch(e){toast(e.message)}};
-$('withdrawBtn').onclick=async()=>{try{if(!uid)throw Error('Login required');const upi=$('withdrawUpi').value.trim(),amount=Number($('withdrawAmount').value);if(!/^[\w.-]+@[\w.-]+$/.test(upi))return toast('Valid UPI ID daalein');if(!Number.isFinite(amount)||amount<=0)return toast('Valid amount daalein');await db.collection('withdrawalRequests').add({uid,playerName:ud.name||'Player',upi,amount,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('withdrawAmount').value='';toast('Withdrawal request Admin ko bhej di gayi')}catch(e){toast(e.message)}};
-function renderWithdrawalHistory(s){$('withdrawHistory').innerHTML=(s.docs||[]).map(d=>{const x=d.data();return `<div class="item">₹${Number(x.amount||0).toFixed(2)} • ${esc(x.upi||'')}<br><span class="pill">${esc(x.status||'pending')}</span></div>`}).join('')||'No withdrawal requests yet.'}
-function renderAdminWithdrawals(s){$('adminWithdrawals').innerHTML=(s.docs||[]).map(d=>{const x=d.data();return `<div class="item"><b>₹${Number(x.amount||0).toFixed(2)}</b><br><small>${esc(x.playerName||'Player')} • ${esc(x.uid)}<br>UPI: ${esc(x.upi||'')}</small><div class="row"><button class="btn" onclick="setWithdrawalStatus('${d.id}','approved')">Approve</button><button class="btn" style="background:#8e2448" onclick="setWithdrawalStatus('${d.id}','rejected')">Reject</button></div></div>`}).join('')||'No pending withdrawal requests.'}
-window.setWithdrawalStatus=async(id,status)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc('withdrawalRequests/'+id).update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Request '+status)}catch(e){toast(e.message)}};
-$('shareReferral').onclick=async()=>{
-  if(!uid)return toast('Pehle login karein');
-  const code=ud.referralCode||ud.playerId||('AK'+uid.slice(0,6).toUpperCase());
-  const link=location.origin+location.pathname+'?ref='+encodeURIComponent(code);
-  try{
-    if(navigator.share) await navigator.share({title:'AK ERNING',text:'Join AK ERNING',url:link});
-    else if(navigator.clipboard){await navigator.clipboard.writeText(link);toast('Referral link copied');}
-    else toast(link);
-  }catch(e){if(e.name!=='AbortError')toast(e.message||'Share failed');}
-};
-
-// Keep the existing email/password and Google sign-in flow; Firebase Auth providers
-// must be enabled in the Firebase Console before these buttons can authenticate.
-$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('ebtn').click()});
-</script>
-</body>
-</html>
+async function checkAdmin(user){const snap=await db.doc('admins/'+user.uid).get();return snap.exists && snap.data().active===true;}
+const TABS=[['home','🏠','Home'],['tournaments','🏆','Tournament'],['gift','🎁','Gift'],['earn','💎','Earn'],['store','🛍️','Store'],['wallet','👛','Wallet'],['refer','👥','Refer'],['support','🎧','Help'],['profile','👤','Profile']];
+function buildNav(){const tabs=TABS.slice();if(isAdmin)tabs.push(['admin','👑','Admin']);$('nav').innerHTML=tabs.map(x=>`<button data-t="${x[0]}" onclick="go('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join('')}
+window.go=n=>{document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+n));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));if(n==='profile')$('pf').innerHTML=`<b>${esc(ud.name||'Player')}</b><br><small>${esc(ud.email||'')}</small><br><small>ID: ${esc(ud.playerId||'')}</small>`;if(n==='tournaments')loadAkTournaments();if(n==='admin'&&isAdmin)loadAdminAkTournaments();if(n==='wallet')loadCoinHistory();if(n==='store')loadStore();if(n==='gift')renderGifts()};
+window.deleteDoc=async(col,id)=>{try{if(!isAdmin)throw Error('Admin access required');await db.doc(col+'/'+id).delete();toast('Deleted')}catch(e){toast(errMsg(e))}};
+function paintUser(){const c=Number(ud.coins||0);$('uname').textContent=ud.name||'Player';$('pid').textContent=ud.playerId||'';$('coins').textContent=c;$('wc').textContent=c;$('homeRupees').textContent=(c/100).toFixed(2);$('wr').textContent=(c/100).toFixed(2);$('refCode').textContent=ud.referralCode||ud.playerId||''}
+function stopListeners(){unsubs.forEach(fn=>{try{fn()}catch(_){}});unsubs=[]}
+function listen(){stopListeners();
+ unsubs.push(db.doc('users/'+uid).onSnapshot(s=>{if(s.exists){ud=s.data();paintUser()}},e=>toast(errMsg(e))));
+ unsubs.push(db.collection('withdrawalRequests').where('uid','==',uid).onSnapshot(renderWithdrawalHistory,e=>console.warn(e)));
+ for(const col of ['announcements','ads','products','supportLinks'])unsubs.push(db.collection(col).onSnapshot(s=>{if(col==='announcements')renderAnnouncements(s);if(col==='ads')renderAds(s);if(col==='products')renderStore(s);if(col==='supportLinks')renderSupport(s)},e=>console.warn(col,e)));
+ unsubs.push(db.doc('appSettings/main').onSnapshot(s=>{const d=s.data()||{};if(d.homeBanner)$('homeBanner').src=d.homeBanner;if(d.loginPhoto)$('login').style.backgroundImage=`linear-gradient(#140b2dcc,#090a1cdd),url("${safeUrl(d.loginPhoto)}")`;if(d.announcement)$('tickerText').textContent=d.announcement},e=>console.warn(e)));
+ unsubs.push(db.collection('tournaments').orderBy('createdAt','desc').onSnapshot(renderAkTournaments,e=>{console.warn(e);$('tournamentList').innerHTML='<div class="item">Tournament data load nahi hua. Firestore Rules check karein.</div>'}));
+ if(isAdmin){unsubs.push(db.collection('tournaments').orderBy('createdAt','desc').onSnapshot(renderAdminAkTournaments,e=>console.warn(e)));unsubs.push(db.collection('withdrawalRequests').onSnapshot(renderAdminWithdrawals,e=>c
